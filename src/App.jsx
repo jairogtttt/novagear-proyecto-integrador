@@ -7,7 +7,8 @@ const ICONOS_CATEGORIA = {
   "perifericos-gaming": "⌨️",
   "monitores": "🖥️",
   "laptops": "💻",
-  "accesorios": "🔌",
+  "accesorios": "🎧",
+  "componentes": "⚡",
 };
 
 export default function App() {
@@ -22,6 +23,7 @@ export default function App() {
   const [mensaje, setMensaje] = useState(null);
   const [errorApi, setErrorApi] = useState(false);
   const [vista, setVista] = useState("tienda");
+  const [productoModal, setProductoModal] = useState(null);
 
   const cargarDatos = async () => {
     try {
@@ -85,14 +87,21 @@ export default function App() {
       const { data } = await axios.post(API + "/pedidos/", payload);
       setMensaje({
         tipo: "exito",
-        texto: "Orden " + data.codigo + " confirmada correctamente por un total de S/ " + Number(data.total).toFixed(2) + ".",
+        texto:
+          "Orden " +
+          data.codigo +
+          " registrada con éxito por S/ " +
+          Number(data.total).toFixed(2) +
+          ". El inventario se actualizó automáticamente en Django.",
       });
       setCarrito([]);
       cargarDatos();
     } catch (err) {
       setMensaje({
         tipo: "error",
-        texto: err.response?.data?.detail || "No se pudo procesar el pedido. Verifica la conexión con el servidor.",
+        texto:
+          err.response?.data?.detail ||
+          "No se pudo procesar el pedido. Verifica que el servidor de Django esté activo.",
       });
     }
   };
@@ -104,8 +113,8 @@ export default function App() {
   const totalUnidades = carrito.reduce((acc, i) => acc + i.cantidad, 0);
 
   return (
-    <div style={{ maxWidth: 1240, margin: "0 auto", padding: "24px 20px 60px" }}>
-      {/* Barra de Navegación Superior 3D */}
+    <div style={{ maxWidth: 1280, margin: "0 auto", padding: "24px 20px 64px" }}>
+      {/* Barra de Navegación Superior */}
       <header
         className="glass-panel"
         style={{
@@ -116,22 +125,22 @@ export default function App() {
           gap: 16,
           padding: "18px 26px",
           borderRadius: 18,
-          marginBottom: 26,
-          borderColor: "rgba(56, 189, 248, 0.3)",
+          marginBottom: 24,
+          borderColor: "rgba(56, 189, 248, 0.32)",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
           <div
             style={{
-              width: 46,
-              height: 46,
-              borderRadius: 12,
-              background: "linear-gradient(135deg, #38bdf8, #6366f1)",
+              width: 48,
+              height: 48,
+              borderRadius: 14,
+              background: "linear-gradient(135deg, #38bdf8, #4f46e5)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontSize: 22,
-              boxShadow: "0 8px 20px rgba(56, 189, 248, 0.4)",
+              fontSize: 24,
+              boxShadow: "0 10px 22px rgba(56, 189, 248, 0.42)",
             }}
           >
             ⚡
@@ -140,17 +149,17 @@ export default function App() {
             <h1
               className="brand-font"
               style={{
-                fontSize: 24,
+                fontSize: 23,
                 fontWeight: 800,
-                background: "linear-gradient(90deg, #f8fafc, #38bdf8, #818cf8)",
+                background: "linear-gradient(90deg, #ffffff 0%, #38bdf8 55%, #818cf8 100%)",
                 WebkitBackgroundClip: "text",
                 WebkitTextFillColor: "transparent",
               }}
             >
               NOVAGEAR STORE
             </h1>
-            <p style={{ fontSize: 12, color: "#94a3b8", marginTop: 2 }}>
-              Plataforma E-Commerce de Hardware, Gaming y Estaciones de Trabajo
+            <p style={{ fontSize: 12.5, color: "#94a3b8", marginTop: 2, fontWeight: 500 }}>
+              E-Commerce Especializado en Hardware, Periféricos y Estaciones Gaming
             </p>
           </div>
         </div>
@@ -160,11 +169,12 @@ export default function App() {
             onClick={() => setVista("tienda")}
             style={{
               padding: "10px 16px",
-              borderRadius: 10,
+              borderRadius: 11,
               border: vista === "tienda" ? "1px solid #38bdf8" : "1px solid rgba(148,163,184,0.25)",
-              background: vista === "tienda" ? "rgba(56, 189, 248, 0.18)" : "rgba(15, 23, 42, 0.6)",
+              background: vista === "tienda" ? "rgba(56, 189, 248, 0.2)" : "rgba(15, 23, 42, 0.65)",
               color: "#f8fafc",
-              fontWeight: 600,
+              fontWeight: 700,
+              fontSize: 13.5,
               cursor: "pointer",
             }}
           >
@@ -175,15 +185,16 @@ export default function App() {
             onClick={() => setVista("pedidos")}
             style={{
               padding: "10px 16px",
-              borderRadius: 10,
+              borderRadius: 11,
               border: vista === "pedidos" ? "1px solid #818cf8" : "1px solid rgba(148,163,184,0.25)",
-              background: vista === "pedidos" ? "rgba(129, 140, 248, 0.2)" : "rgba(15, 23, 42, 0.6)",
+              background: vista === "pedidos" ? "rgba(99, 102, 241, 0.22)" : "rgba(15, 23, 42, 0.65)",
               color: "#f8fafc",
-              fontWeight: 600,
+              fontWeight: 700,
+              fontSize: 13.5,
               cursor: "pointer",
             }}
           >
-            📦 Historial de Pedidos ({pedidos.length})
+            📦 Órdenes y Trazabilidad ({pedidos.length})
           </button>
 
           <a
@@ -197,78 +208,105 @@ export default function App() {
               display: "inline-flex",
               alignItems: "center",
               gap: 6,
-              fontSize: 14,
+              fontSize: 13.5,
             }}
           >
-            🛡️ Administración Django ↗
+            🛡️ Panel Admin Django ↗
           </a>
         </nav>
       </header>
 
-      {/* Banner Hero 3D */}
+      {/* Portada Académica y Técnica del Proyecto Integrador */}
       <section
         className="glass-panel"
         style={{
-          borderRadius: 20,
-          padding: "28px 32px",
+          borderRadius: 22,
+          padding: "30px 34px",
           marginBottom: 26,
-          background: "linear-gradient(120deg, rgba(15, 23, 42, 0.9) 0%, rgba(30, 27, 75, 0.85) 55%, rgba(14, 116, 144, 0.45) 100%)",
-          borderColor: "rgba(129, 140, 248, 0.35)",
-          display: "flex",
-          flexWrap: "wrap",
-          justifyContent: "space-between",
+          background:
+            "linear-gradient(125deg, rgba(15, 23, 42, 0.94) 0%, rgba(30, 27, 75, 0.88) 52%, rgba(14, 116, 144, 0.48) 100%)",
+          borderColor: "rgba(99, 102, 241, 0.38)",
+          display: "grid",
+          gridTemplateColumns: "minmax(0, 1.7fr) minmax(280px, 1fr)",
+          gap: 26,
           alignItems: "center",
-          gap: 20,
         }}
       >
-        <div style={{ maxWidth: 660 }}>
-          <span
-            style={{
-              display: "inline-block",
-              padding: "4px 12px",
-              borderRadius: 999,
-              fontSize: 11,
-              fontWeight: 700,
-              letterSpacing: "0.06em",
-              textTransform: "uppercase",
-              background: "rgba(56, 189, 248, 0.16)",
-              color: "#38bdf8",
-              border: "1px solid rgba(56, 189, 248, 0.35)",
-              marginBottom: 10,
-            }}
-          >
-            Proyecto Integrador • Arquitectura Full-Stack Django + React
-          </span>
-          <h2 style={{ fontSize: 28, fontWeight: 800, lineHeight: 1.25, marginBottom: 8 }}>
-            Equipamiento de Alto Rendimiento con Gestión Centralizada
+        <div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
+            <span
+              style={{
+                padding: "4px 12px",
+                borderRadius: 999,
+                fontSize: 11,
+                fontWeight: 700,
+                letterSpacing: "0.05em",
+                textTransform: "uppercase",
+                background: "rgba(56, 189, 248, 0.16)",
+                color: "#38bdf8",
+                border: "1px solid rgba(56, 189, 248, 0.35)",
+              }}
+            >
+              Proyecto Integrador • Full-Stack Web
+            </span>
+            <span
+              style={{
+                padding: "4px 12px",
+                borderRadius: 999,
+                fontSize: 11,
+                fontWeight: 700,
+                background: "rgba(16, 185, 129, 0.16)",
+                color: "#34d399",
+                border: "1px solid rgba(16, 185, 129, 0.35)",
+              }}
+            >
+              Django 6 Admin + REST API + React
+            </span>
+          </div>
+
+          <h2 style={{ fontSize: 29, fontWeight: 800, lineHeight: 1.22, marginBottom: 10 }}>
+            Arquitectura Integral de Comercio Electrónico y Gestión Administrativa
           </h2>
-          <p style={{ color: "#cbd5e1", fontSize: 14, lineHeight: 1.6 }}>
-            Explora nuestro catálogo sincronizado en tiempo real con la API REST de Django. Cada orden actualiza el inventario de forma atómica y se audita desde el panel administrativo.
+          <p style={{ color: "#cbd5e1", fontSize: 14.5, lineHeight: 1.65, marginBottom: 16 }}>
+            Sistema desarrollado con <strong>Django</strong> para el modelado relacional (Categorías,
+            Productos, Pedidos, Líneas de Detalle y Reseñas) y administración centralizada mediante{" "}
+            <strong>ModelAdmin e Inlines</strong>, integrado con una interfaz cliente interactiva en{" "}
+            <strong>React</strong>.
           </p>
+
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 16, fontSize: 12.5, color: "#94a3b8" }}>
+            <span>✅ Control de Stock Atómico</span>
+            <span>✅ Filtros y Búsqueda Relacional</span>
+            <span>✅ Auditoría de Órdenes en Tiempo Real</span>
+          </div>
         </div>
 
-        <div style={{ display: "flex", gap: 14 }}>
-          <div className="card-3d" style={{ padding: "14px 20px", textAlign: "center", minWidth: 115 }}>
-            <div style={{ fontSize: 22, fontWeight: 800, color: "#38bdf8" }}>{categorias.length}</div>
-            <div style={{ fontSize: 12, color: "#94a3b8" }}>Categorías</div>
+        {/* Tarjetas de Indicadores en Vivo */}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12 }}>
+          <div className="card-3d" style={{ padding: "18px 12px", textAlign: "center" }}>
+            <div style={{ fontSize: 26, fontWeight: 800, color: "#38bdf8" }}>{categorias.length}</div>
+            <div style={{ fontSize: 12, color: "#cbd5e1", fontWeight: 600 }}>Categorías</div>
+            <div style={{ fontSize: 10.5, color: "#64748b", marginTop: 2 }}>Modeladas</div>
           </div>
-          <div className="card-3d" style={{ padding: "14px 20px", textAlign: "center", minWidth: 115 }}>
-            <div style={{ fontSize: 22, fontWeight: 800, color: "#818cf8" }}>{productos.length}</div>
-            <div style={{ fontSize: 12, color: "#94a3b8" }}>Productos</div>
+          <div className="card-3d" style={{ padding: "18px 12px", textAlign: "center" }}>
+            <div style={{ fontSize: 26, fontWeight: 800, color: "#818cf8" }}>{productos.length}</div>
+            <div style={{ fontSize: 12, color: "#cbd5e1", fontWeight: 600 }}>Productos</div>
+            <div style={{ fontSize: 10.5, color: "#64748b", marginTop: 2 }}>En Catálogo</div>
           </div>
-          <div className="card-3d" style={{ padding: "14px 20px", textAlign: "center", minWidth: 115 }}>
-            <div style={{ fontSize: 22, fontWeight: 800, color: "#10b981" }}>{pedidos.length}</div>
-            <div style={{ fontSize: 12, color: "#94a3b8" }}>Órdenes</div>
+          <div className="card-3d" style={{ padding: "18px 12px", textAlign: "center" }}>
+            <div style={{ fontSize: 26, fontWeight: 800, color: "#10b981" }}>{pedidos.length}</div>
+            <div style={{ fontSize: 12, color: "#cbd5e1", fontWeight: 600 }}>Órdenes</div>
+            <div style={{ fontSize: 10.5, color: "#64748b", marginTop: 2 }}>Procesadas</div>
           </div>
         </div>
       </section>
 
-      {/* Aviso si Django no está encendido */}
+      {/* Aviso de Estado de Conexión Backend */}
       {errorApi && (
         <div
           style={{
-            background: "rgba(220, 38, 38, 0.16)",
-            border: "1px solid rgba(248, 113, 113, 0.5)",
+            background: "rgba(220, 38, 38, 0.18)",
+            border: "1px solid rgba(248, 113, 113, 0.55)",
             color: "#fecaca",
             padding: "14px 18px",
             borderRadius: 12,
@@ -276,15 +314,15 @@ export default function App() {
             fontSize: 14,
           }}
         >
-          ⚠️ <strong>Servidor Backend desconectado:</strong> Enciende Django ejecutando{" "}
-          <code style={{ background: "rgba(0,0,0,0.4)", padding: "2px 6px", borderRadius: 4 }}>
+          ⚠️ <strong>Servidor Backend desconectado:</strong> Ejecuta{" "}
+          <code style={{ background: "rgba(0,0,0,0.45)", padding: "2px 6px", borderRadius: 4 }}>
             .\venv\Scripts\python.exe manage.py runserver
           </code>{" "}
-          en <code style={{ background: "rgba(0,0,0,0.4)", padding: "2px 6px", borderRadius: 4 }}>C:\Users\xd\proyecto-integrador-novagear</code> y recarga esta página.
+          en <code style={{ background: "rgba(0,0,0,0.45)", padding: "2px 6px", borderRadius: 4 }}>C:\Users\xd\proyecto-integrador-novagear</code> y actualiza la página.
         </div>
       )}
 
-      {/* Notificación de pedido */}
+      {/* Alerta de Confirmación de Pedido */}
       {mensaje && (
         <div
           style={{
@@ -297,12 +335,13 @@ export default function App() {
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
+            fontWeight: 500,
           }}
         >
           <span>{mensaje.tipo === "exito" ? "✅ " : "❌ "}{mensaje.texto}</span>
           <button
             onClick={() => setMensaje(null)}
-            style={{ background: "transparent", border: "none", color: "inherit", cursor: "pointer", fontWeight: 700 }}
+            style={{ background: "transparent", border: "none", color: "inherit", cursor: "pointer", fontWeight: 800, fontSize: 16 }}
           >
             ✕
           </button>
@@ -310,52 +349,76 @@ export default function App() {
       )}
 
       {vista === "tienda" ? (
-        <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 2.2fr) minmax(310px, 1fr)", gap: 24, alignItems: "start" }}>
-          {/* Columna Catálogo */}
+        <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 2.25fr) minmax(320px, 1fr)", gap: 24, alignItems: "start" }}>
+          {/* Columna Izquierda: Filtros y Catálogo 3D */}
           <div>
-            {/* Barra de Filtros */}
-            <div
-              className="glass-panel"
-              style={{
-                display: "flex",
-                flexWrap: "wrap",
-                gap: 12,
-                padding: 14,
-                borderRadius: 14,
-                marginBottom: 20,
-              }}
-            >
-              <input
-                className="input-cyber"
-                placeholder="🔍 Buscar por nombre, marca o especificación..."
-                value={busqueda}
-                onChange={(e) => setBusqueda(e.target.value)}
-                style={{ flex: 1, minWidth: 220 }}
-              />
-              <select
-                className="input-cyber"
-                value={catSel}
-                onChange={(e) => setCatSel(e.target.value)}
-                style={{ minWidth: 210 }}
+            {/* Píldoras de Categorías Rápidas */}
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
+              <button
+                onClick={() => setCatSel("")}
+                style={{
+                  padding: "7px 14px",
+                  borderRadius: 999,
+                  fontSize: 12.5,
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  border: catSel === "" ? "1px solid #38bdf8" : "1px solid rgba(148,163,184,0.22)",
+                  background: catSel === "" ? "rgba(56, 189, 248, 0.2)" : "rgba(15, 23, 42, 0.7)",
+                  color: catSel === "" ? "#38bdf8" : "#cbd5e1",
+                }}
               >
-                <option value="">Todas las categorías ({categorias.length})</option>
-                {categorias.map((c) => (
-                  <option key={c.id} value={c.slug}>
-                    {c.nombre}
-                  </option>
-                ))}
-              </select>
+                Todos los equipos
+              </button>
+              {categorias.map((c) => (
+                <button
+                  key={c.id}
+                  onClick={() => setCatSel(c.slug)}
+                  style={{
+                    padding: "7px 14px",
+                    borderRadius: 999,
+                    fontSize: 12.5,
+                    fontWeight: 700,
+                    cursor: "pointer",
+                    border: catSel === c.slug ? "1px solid #38bdf8" : "1px solid rgba(148,163,184,0.22)",
+                    background: catSel === c.slug ? "rgba(56, 189, 248, 0.2)" : "rgba(15, 23, 42, 0.7)",
+                    color: catSel === c.slug ? "#38bdf8" : "#cbd5e1",
+                  }}
+                >
+                  {ICONOS_CATEGORIA[c.slug] || "🔹"} {c.nombre}
+                </button>
+              ))}
             </div>
 
-            {/* Cuadrícula de Productos 3D */}
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 18 }}>
+            {/* Buscador */}
+            <div className="glass-panel" style={{ display: "flex", gap: 12, padding: 12, borderRadius: 14, marginBottom: 20 }}>
+              <input
+                className="input-cyber"
+                placeholder="🔍 Filtrar catálogo por nombre, marca, procesador o código SKU..."
+                value={busqueda}
+                onChange={(e) => setBusqueda(e.target.value)}
+                style={{ flex: 1 }}
+              />
+            </div>
+
+            {/* Grid de Productos 3D */}
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(275px, 1fr))", gap: 18 }}>
               {productos.map((p) => {
-                const icono = ICONOS_CATEGORIA[categorias.find((c) => c.id === p.categoria)?.slug] || "🎮";
+                const catObj = categorias.find((c) => c.id === p.categoria);
+                const icono = ICONOS_CATEGORIA[catObj?.slug] || "🎮";
                 const stockColor = p.stock === 0 ? "#f87171" : p.stock <= 5 ? "#fbbf24" : "#34d399";
-                const stockTexto = p.stock === 0 ? "Agotado" : p.stock <= 5 ? "Últimas " + p.stock + " uds." : "En stock (" + p.stock + ")";
+                const stockTexto =
+                  p.stock === 0
+                    ? "Agotado (0)"
+                    : p.stock <= 5
+                    ? "Stock bajo (" + p.stock + " uds.)"
+                    : "Disponible (" + p.stock + " uds.)";
 
                 return (
-                  <article key={p.id} className="card-3d" style={{ padding: 20, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+                  <article
+                    key={p.id}
+                    className="card-3d"
+                    style={{ padding: 20, display: "flex", flexDirection: "column", justifyContent: "space-between" }}
+                  >
                     <div>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
                         <span
@@ -366,22 +429,26 @@ export default function App() {
                             borderRadius: 8,
                             background: "rgba(56, 189, 248, 0.14)",
                             color: "#38bdf8",
-                            border: "1px solid rgba(56, 189, 248, 0.25)",
+                            border: "1px solid rgba(56, 189, 248, 0.28)",
                           }}
                         >
                           {p.categoria_nombre}
                         </span>
-                        <span style={{ fontSize: 11, color: "#94a3b8", fontWeight: 600 }}>{p.sku}</span>
+                        <span style={{ fontSize: 11, color: "#94a3b8", fontWeight: 700 }}>{p.sku}</span>
                       </div>
 
-                      {/* Escaparate visual 3D del hardware */}
+                      {/* Escaparate Visual 3D */}
                       <div
+                        onClick={() => setProductoModal(p)}
+                        title="Haz clic para ver ficha técnica y reseñas"
                         style={{
-                          height: 105,
-                          borderRadius: 12,
+                          height: 112,
+                          borderRadius: 14,
                           marginBottom: 14,
-                          background: "radial-gradient(circle at center, rgba(56, 189, 248, 0.22), rgba(15, 23, 42, 0.9))",
-                          border: "1px solid rgba(255, 255, 255, 0.08)",
+                          cursor: "pointer",
+                          background:
+                            "radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.25), rgba(15, 23, 42, 0.94))",
+                          border: "1px solid rgba(255, 255, 255, 0.09)",
                           display: "flex",
                           flexDirection: "column",
                           alignItems: "center",
@@ -389,8 +456,8 @@ export default function App() {
                           position: "relative",
                         }}
                       >
-                        <span style={{ fontSize: 38, filter: "drop-shadow(0 8px 12px rgba(0,0,0,0.6))" }}>{icono}</span>
-                        <span style={{ fontSize: 11, color: "#cbd5e1", marginTop: 4, fontWeight: 600 }}>{p.marca}</span>
+                        <span style={{ fontSize: 40, filter: "drop-shadow(0 10px 14px rgba(0,0,0,0.65))" }}>{icono}</span>
+                        <span style={{ fontSize: 11.5, color: "#e2e8f0", marginTop: 4, fontWeight: 700 }}>{p.marca}</span>
                         {p.destacado && (
                           <span
                             style={{
@@ -398,7 +465,7 @@ export default function App() {
                               top: 8,
                               right: 8,
                               fontSize: 10,
-                              fontWeight: 700,
+                              fontWeight: 800,
                               padding: "2px 8px",
                               borderRadius: 6,
                               background: "linear-gradient(90deg, #f59e0b, #ea580c)",
@@ -411,7 +478,7 @@ export default function App() {
                       </div>
 
                       <h3 style={{ fontSize: 16, fontWeight: 700, lineHeight: 1.35, marginBottom: 8 }}>{p.nombre}</h3>
-                      <p style={{ fontSize: 13, color: "#94a3b8", lineHeight: 1.5, marginBottom: 14 }}>{p.descripcion}</p>
+                      <p style={{ fontSize: 13, color: "#94a3b8", lineHeight: 1.55, marginBottom: 14 }}>{p.descripcion}</p>
                     </div>
 
                     <div>
@@ -421,39 +488,56 @@ export default function App() {
                           justifyContent: "space-between",
                           alignItems: "center",
                           paddingTop: 12,
-                          borderTop: "1px solid rgba(148, 163, 184, 0.15)",
+                          borderTop: "1px solid rgba(148, 163, 184, 0.16)",
                           marginBottom: 14,
                         }}
                       >
                         <div>
-                          <div style={{ fontSize: 11, color: "#94a3b8" }}>Precio unitario</div>
+                          <div style={{ fontSize: 11, color: "#94a3b8" }}>Precio contado</div>
                           <div style={{ fontSize: 20, fontWeight: 800, color: "#f8fafc" }}>
                             S/ {Number(p.precio).toFixed(2)}
                           </div>
                         </div>
                         <span
                           style={{
-                            fontSize: 12,
+                            fontSize: 11.5,
                             fontWeight: 700,
                             color: stockColor,
-                            background: "rgba(15, 23, 42, 0.8)",
+                            background: "rgba(15, 23, 42, 0.85)",
                             padding: "4px 10px",
                             borderRadius: 8,
-                            border: "1px solid rgba(148,163,184,0.2)",
+                            border: "1px solid rgba(148,163,184,0.22)",
                           }}
                         >
                           {stockTexto}
                         </span>
                       </div>
 
-                      <button
-                        disabled={p.stock === 0}
-                        onClick={() => agregarCarrito(p)}
-                        className="btn-3d-primary"
-                        style={{ width: "100%", padding: "11px 14px", fontSize: 13 }}
-                      >
-                        {p.stock === 0 ? "Sin disponibilidad" : "+ Agregar al carrito"}
-                      </button>
+                      <div style={{ display: "flex", gap: 8 }}>
+                        <button
+                          onClick={() => setProductoModal(p)}
+                          style={{
+                            padding: "10px 12px",
+                            borderRadius: 11,
+                            border: "1px solid rgba(148,163,184,0.28)",
+                            background: "rgba(15, 23, 42, 0.7)",
+                            color: "#e2e8f0",
+                            fontSize: 12.5,
+                            fontWeight: 700,
+                            cursor: "pointer",
+                          }}
+                        >
+                          Ficha
+                        </button>
+                        <button
+                          disabled={p.stock === 0}
+                          onClick={() => agregarCarrito(p)}
+                          className="btn-3d-primary"
+                          style={{ flex: 1, padding: "10px 14px", fontSize: 13 }}
+                        >
+                          {p.stock === 0 ? "Sin stock" : "+ Agregar al carrito"}
+                        </button>
+                      </div>
                     </div>
                   </article>
                 );
@@ -461,10 +545,10 @@ export default function App() {
             </div>
           </div>
 
-          {/* Columna Carrito de Compra 3D */}
+          {/* Columna Derecha: Carrito de Compra */}
           <aside className="glass-panel" style={{ borderRadius: 18, padding: 22, position: "sticky", top: 20 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-              <h3 style={{ fontSize: 18, fontWeight: 700 }}>🛍️ Resumen de Compra</h3>
+              <h3 style={{ fontSize: 18, fontWeight: 800 }}>🛍️ Orden de Compra</h3>
               <span
                 style={{
                   background: "rgba(56, 189, 248, 0.2)",
@@ -475,7 +559,7 @@ export default function App() {
                   borderRadius: 999,
                 }}
               >
-                {totalUnidades} {totalUnidades === 1 ? "artículo" : "artículos"}
+                {totalUnidades} {totalUnidades === 1 ? "ítem" : "ítems"}
               </span>
             </div>
 
@@ -483,14 +567,14 @@ export default function App() {
               <div
                 style={{
                   textAlign: "center",
-                  padding: "32px 16px",
-                  borderRadius: 12,
-                  border: "1px dashed rgba(148, 163, 184, 0.25)",
+                  padding: "34px 16px",
+                  borderRadius: 14,
+                  border: "1px dashed rgba(148, 163, 184, 0.28)",
                   color: "#94a3b8",
-                  fontSize: 13,
+                  fontSize: 13.5,
                 }}
               >
-                Tu carrito está vacío. Selecciona productos del catálogo para generar una orden de prueba.
+                Selecciona uno o más equipos del catálogo para generar una orden real en la base de datos de Django.
               </div>
             ) : (
               <>
@@ -499,25 +583,25 @@ export default function App() {
                     <div
                       key={i.producto.id}
                       style={{
-                        background: "rgba(15, 23, 42, 0.75)",
-                        border: "1px solid rgba(148, 163, 184, 0.15)",
-                        borderRadius: 10,
+                        background: "rgba(15, 23, 42, 0.8)",
+                        border: "1px solid rgba(148, 163, 184, 0.16)",
+                        borderRadius: 12,
                         padding: "10px 12px",
                       }}
                     >
-                      <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 6 }}>{i.producto.nombre}</div>
+                      <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 6 }}>{i.producto.nombre}</div>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                           <button
                             onClick={() => cambiarCantidad(i.producto.id, -1)}
-                            style={{ width: 24, height: 24, borderRadius: 6, border: "1px solid #475569", background: "#1e293b", color: "#fff", cursor: "pointer" }}
+                            style={{ width: 26, height: 26, borderRadius: 7, border: "1px solid #475569", background: "#1e293b", color: "#fff", cursor: "pointer", fontWeight: 700 }}
                           >
                             -
                           </button>
-                          <span style={{ fontSize: 13, fontWeight: 700 }}>{i.cantidad}</span>
+                          <span style={{ fontSize: 13.5, fontWeight: 800 }}>{i.cantidad}</span>
                           <button
                             onClick={() => cambiarCantidad(i.producto.id, 1)}
-                            style={{ width: 24, height: 24, borderRadius: 6, border: "1px solid #475569", background: "#1e293b", color: "#fff", cursor: "pointer" }}
+                            style={{ width: 26, height: 26, borderRadius: 7, border: "1px solid #475569", background: "#1e293b", color: "#fff", cursor: "pointer", fontWeight: 700 }}
                           >
                             +
                           </button>
@@ -531,8 +615,8 @@ export default function App() {
                 </div>
 
                 <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 16 }}>
-                  <label style={{ fontSize: 12, color: "#cbd5e1" }}>
-                    Dirección de entrega
+                  <label style={{ fontSize: 12, color: "#cbd5e1", fontWeight: 600 }}>
+                    Dirección de despacho
                     <input
                       className="input-cyber"
                       value={direccion}
@@ -541,8 +625,8 @@ export default function App() {
                     />
                   </label>
 
-                  <label style={{ fontSize: 12, color: "#cbd5e1" }}>
-                    Método de pago
+                  <label style={{ fontSize: 12, color: "#cbd5e1", fontWeight: 600 }}>
+                    Modalidad de pago
                     <select
                       className="input-cyber"
                       value={metodoPago}
@@ -562,64 +646,155 @@ export default function App() {
                     justifyContent: "space-between",
                     alignItems: "center",
                     padding: "14px 0",
-                    borderTop: "1px solid rgba(148, 163, 184, 0.2)",
+                    borderTop: "1px solid rgba(148, 163, 184, 0.22)",
                     marginBottom: 14,
                   }}
                 >
-                  <span style={{ color: "#cbd5e1", fontWeight: 600 }}>Total a pagar</span>
-                  <span style={{ fontSize: 22, fontWeight: 800, color: "#10b981" }}>
+                  <span style={{ color: "#cbd5e1", fontWeight: 700 }}>Total (incl. IGV)</span>
+                  <span style={{ fontSize: 23, fontWeight: 800, color: "#10b981" }}>
                     S/ {totalCarrito.toFixed(2)}
                   </span>
                 </div>
 
                 <button onClick={confirmarPedido} className="btn-3d-emerald" style={{ width: "100%", padding: "12px 16px", fontSize: 14 }}>
-                  Confirmar Pedido en Django
+                  Confirmar Orden en Django
                 </button>
               </>
             )}
           </aside>
         </div>
       ) : (
-        /* Vista de Historial de Pedidos */
+        /* Vista de Órdenes y Trazabilidad */
         <div>
-          <h2 style={{ fontSize: 22, fontWeight: 800, marginBottom: 16 }}>📦 Órdenes Registradas en Base de Datos</h2>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
+            <h2 style={{ fontSize: 22, fontWeight: 800 }}>📦 Historial y Trazabilidad de Órdenes</h2>
+            <a
+              href="http://127.0.0.1:8000/admin/tienda/pedido/"
+              target="_blank"
+              rel="noreferrer"
+              style={{ color: "#38bdf8", fontSize: 13.5, fontWeight: 700, textDecoration: "none" }}
+            >
+              Gestionar estados en Django Admin ↗
+            </a>
+          </div>
           <div style={{ display: "grid", gap: 16 }}>
             {pedidos.map((ped) => (
-              <div key={ped.id} className="card-3d" style={{ padding: 20 }}>
+              <div key={ped.id} className="card-3d" style={{ padding: 22 }}>
                 <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 10, marginBottom: 12 }}>
                   <div>
-                    <span style={{ fontSize: 16, fontWeight: 800, color: "#38bdf8", marginRight: 10 }}>{ped.codigo}</span>
-                    <span style={{ fontSize: 13, color: "#cbd5e1" }}>Cliente: <strong>{ped.cliente_nombre}</strong></span>
+                    <span style={{ fontSize: 17, fontWeight: 800, color: "#38bdf8", marginRight: 12 }}>{ped.codigo}</span>
+                    <span style={{ fontSize: 13.5, color: "#cbd5e1" }}>
+                      Cliente registrado: <strong>{ped.cliente_nombre}</strong>
+                    </span>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                     <span
                       style={{
                         padding: "4px 12px",
                         borderRadius: 999,
-                        fontSize: 12,
-                        fontWeight: 700,
+                        fontSize: 11.5,
+                        fontWeight: 800,
                         textTransform: "uppercase",
                         background: "rgba(16, 185, 129, 0.18)",
                         color: "#34d399",
-                        border: "1px solid rgba(16, 185, 129, 0.35)",
+                        border: "1px solid rgba(16, 185, 129, 0.38)",
                       }}
                     >
                       {ped.estado}
                     </span>
-                    <strong style={{ fontSize: 18, color: "#f8fafc" }}>S/ {Number(ped.total).toFixed(2)}</strong>
+                    <strong style={{ fontSize: 19, color: "#f8fafc" }}>S/ {Number(ped.total).toFixed(2)}</strong>
                   </div>
                 </div>
-                <p style={{ fontSize: 13, color: "#94a3b8", marginBottom: 10 }}>📍 Envío: {ped.direccion_envio}</p>
-                <div style={{ background: "rgba(15, 23, 42, 0.7)", borderRadius: 10, padding: "10px 14px" }}>
+                <p style={{ fontSize: 13, color: "#94a3b8", marginBottom: 12 }}>📍 Dirección de entrega: {ped.direccion_envio}</p>
+                <div style={{ background: "rgba(15, 23, 42, 0.78)", borderRadius: 12, padding: "12px 16px" }}>
                   {ped.detalles.map((d) => (
-                    <div key={d.id} style={{ display: "flex", justifyContent: "space-between", fontSize: 13, padding: "4px 0" }}>
-                      <span>{d.cantidad} × {d.producto_nombre}</span>
+                    <div key={d.id} style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5, padding: "4px 0" }}>
+                      <span>
+                        <strong>{d.cantidad} ×</strong> {d.producto_nombre}
+                      </span>
                       <span style={{ color: "#cbd5e1" }}>S/ {Number(d.precio_unitario).toFixed(2)} c/u</span>
                     </div>
                   ))}
                 </div>
               </div>
             ))}
+          </div>
+        </div>
+      )}
+
+      {/* Modal de Ficha Técnica del Producto */}
+      {productoModal && (
+        <div
+          onClick={() => setProductoModal(null)}
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(2, 6, 23, 0.8)",
+            backdropFilter: "blur(8px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 20,
+            zIndex: 50,
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="card-3d"
+            style={{ maxWidth: 540, width: "100%", padding: 28, borderColor: "#38bdf8" }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+              <span style={{ fontSize: 12, fontWeight: 800, color: "#38bdf8" }}>
+                {productoModal.categoria_nombre} • {productoModal.sku}
+              </span>
+              <button
+                onClick={() => setProductoModal(null)}
+                style={{ background: "transparent", border: "none", color: "#94a3b8", fontSize: 18, cursor: "pointer" }}
+              >
+                ✕
+              </button>
+            </div>
+            <h3 style={{ fontSize: 22, fontWeight: 800, marginBottom: 8 }}>{productoModal.nombre}</h3>
+            <p style={{ fontSize: 13.5, color: "#cbd5e1", lineHeight: 1.65, marginBottom: 18 }}>
+              {productoModal.descripcion}
+            </p>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                padding: "14px 16px",
+                borderRadius: 12,
+                background: "rgba(15, 23, 42, 0.85)",
+                marginBottom: 18,
+              }}
+            >
+              <div>
+                <div style={{ fontSize: 11.5, color: "#94a3b8" }}>Fabricante</div>
+                <strong style={{ fontSize: 15 }}>{productoModal.marca}</strong>
+              </div>
+              <div>
+                <div style={{ fontSize: 11.5, color: "#94a3b8" }}>Inventario</div>
+                <strong style={{ fontSize: 15, color: productoModal.stock > 0 ? "#34d399" : "#f87171" }}>
+                  {productoModal.stock} unidades
+                </strong>
+              </div>
+              <div>
+                <div style={{ fontSize: 11.5, color: "#94a3b8" }}>Precio</div>
+                <strong style={{ fontSize: 18, color: "#38bdf8" }}>S/ {Number(productoModal.precio).toFixed(2)}</strong>
+              </div>
+            </div>
+            <button
+              disabled={productoModal.stock === 0}
+              onClick={() => {
+                agregarCarrito(productoModal);
+                setProductoModal(null);
+              }}
+              className="btn-3d-primary"
+              style={{ width: "100%", padding: "12px 16px", fontSize: 14 }}
+            >
+              {productoModal.stock === 0 ? "Agotado temporalmente" : "+ Añadir al carrito y cerrar"}
+            </button>
           </div>
         </div>
       )}
