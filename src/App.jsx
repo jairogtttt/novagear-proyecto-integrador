@@ -400,7 +400,7 @@ export default function App() {
               />
             </div>
 
-            {/* Grid de Productos 3D */}
+            {/* Grid de Productos 3D con Imágenes Reales */}
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(275px, 1fr))", gap: 18 }}>
               {productos.map((p) => {
                 const catObj = categorias.find((c) => c.id === p.categoria);
@@ -417,10 +417,10 @@ export default function App() {
                   <article
                     key={p.id}
                     className="card-3d"
-                    style={{ padding: 20, display: "flex", flexDirection: "column", justifyContent: "space-between" }}
+                    style={{ padding: 18, display: "flex", flexDirection: "column", justifyContent: "space-between" }}
                   >
                     <div>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
                         <span
                           style={{
                             fontSize: 11,
@@ -437,18 +437,18 @@ export default function App() {
                         <span style={{ fontSize: 11, color: "#94a3b8", fontWeight: 700 }}>{p.sku}</span>
                       </div>
 
-                      {/* Escaparate Visual 3D */}
+                      {/* Escaparate Fotográfico Real */}
                       <div
                         onClick={() => setProductoModal(p)}
-                        title="Haz clic para ver ficha técnica y reseñas"
+                        title="Haz clic para ver ficha técnica ampliada"
                         style={{
-                          height: 112,
+                          height: 165,
                           borderRadius: 14,
                           marginBottom: 14,
                           cursor: "pointer",
-                          background:
-                            "radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.25), rgba(15, 23, 42, 0.94))",
-                          border: "1px solid rgba(255, 255, 255, 0.09)",
+                          overflow: "hidden",
+                          background: "radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.2), rgba(15, 23, 42, 0.95))",
+                          border: "1px solid rgba(255, 255, 255, 0.1)",
                           display: "flex",
                           flexDirection: "column",
                           alignItems: "center",
@@ -456,8 +456,39 @@ export default function App() {
                           position: "relative",
                         }}
                       >
-                        <span style={{ fontSize: 40, filter: "drop-shadow(0 10px 14px rgba(0,0,0,0.65))" }}>{icono}</span>
-                        <span style={{ fontSize: 11.5, color: "#e2e8f0", marginTop: 4, fontWeight: 700 }}>{p.marca}</span>
+                        {p.imagen_url ? (
+                          <img
+                            src={p.imagen_url}
+                            alt={p.nombre}
+                            style={{
+                              width: "100%",
+                              height: "100%",
+                              objectFit: "cover",
+                              display: "block",
+                            }}
+                          />
+                        ) : (
+                          <span style={{ fontSize: 42 }}>{icono}</span>
+                        )}
+
+                        <span
+                          style={{
+                            position: "absolute",
+                            bottom: 8,
+                            left: 8,
+                            fontSize: 11,
+                            fontWeight: 800,
+                            padding: "3px 9px",
+                            borderRadius: 7,
+                            background: "rgba(6, 9, 19, 0.82)",
+                            backdropFilter: "blur(6px)",
+                            color: "#f8fafc",
+                            border: "1px solid rgba(255,255,255,0.14)",
+                          }}
+                        >
+                          {p.marca}
+                        </span>
+
                         {p.destacado && (
                           <span
                             style={{
@@ -466,10 +497,11 @@ export default function App() {
                               right: 8,
                               fontSize: 10,
                               fontWeight: 800,
-                              padding: "2px 8px",
+                              padding: "3px 8px",
                               borderRadius: 6,
                               background: "linear-gradient(90deg, #f59e0b, #ea580c)",
                               color: "#fff",
+                              boxShadow: "0 4px 10px rgba(0,0,0,0.45)",
                             }}
                           >
                             ★ DESTACADO
@@ -722,14 +754,14 @@ export default function App() {
         </div>
       )}
 
-      {/* Modal de Ficha Técnica del Producto */}
+      {/* Modal de Ficha Técnica del Producto con Fotografía */}
       {productoModal && (
         <div
           onClick={() => setProductoModal(null)}
           style={{
             position: "fixed",
             inset: 0,
-            background: "rgba(2, 6, 23, 0.8)",
+            background: "rgba(2, 6, 23, 0.84)",
             backdropFilter: "blur(8px)",
             display: "flex",
             alignItems: "center",
@@ -741,9 +773,9 @@ export default function App() {
           <div
             onClick={(e) => e.stopPropagation()}
             className="card-3d"
-            style={{ maxWidth: 540, width: "100%", padding: 28, borderColor: "#38bdf8" }}
+            style={{ maxWidth: 560, width: "100%", padding: 26, borderColor: "#38bdf8" }}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
               <span style={{ fontSize: 12, fontWeight: 800, color: "#38bdf8" }}>
                 {productoModal.categoria_nombre} • {productoModal.sku}
               </span>
@@ -754,6 +786,17 @@ export default function App() {
                 ✕
               </button>
             </div>
+
+            {productoModal.imagen_url && (
+              <div style={{ height: 210, borderRadius: 14, overflow: "hidden", marginBottom: 16, border: "1px solid rgba(255,255,255,0.12)" }}>
+                <img
+                  src={productoModal.imagen_url}
+                  alt={productoModal.nombre}
+                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                />
+              </div>
+            )}
+
             <h3 style={{ fontSize: 22, fontWeight: 800, marginBottom: 8 }}>{productoModal.nombre}</h3>
             <p style={{ fontSize: 13.5, color: "#cbd5e1", lineHeight: 1.65, marginBottom: 18 }}>
               {productoModal.descripcion}
