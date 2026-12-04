@@ -4,7 +4,7 @@ from .models import Categoria, Producto, Pedido, DetallePedido, ResenaProducto
 class CategoriaSerializer(serializers.ModelSerializer):
     class Meta:
         model = Categoria
-        fields = ["id", "nombre", "slug", "descripcion", "activa"]
+        fields = "__all__"
 
 class ResenaSerializer(serializers.ModelSerializer):
     cliente_nombre = serializers.CharField(source="cliente.username", read_only=True)
@@ -19,14 +19,18 @@ class ProductoSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Producto
-        fields = ["id", "sku", "nombre", "marca", "descripcion", "precio", "stock", "destacado", "categoria", "categoria_nombre", "resenas"]
+        fields = [
+            "id", "categoria", "categoria_nombre", "sku", "nombre",
+            "marca", "descripcion", "imagen_url", "precio", "stock",
+            "destacado", "creado_en", "resenas"
+        ]
 
 class DetallePedidoSerializer(serializers.ModelSerializer):
     producto_nombre = serializers.CharField(source="producto.nombre", read_only=True)
 
     class Meta:
         model = DetallePedido
-        fields = ["id", "producto", "producto_nombre", "cantidad", "precio_unitario", "subtotal"]
+        fields = ["id", "producto", "producto_nombre", "cantidad", "precio_unitario"]
 
 class PedidoSerializer(serializers.ModelSerializer):
     cliente_nombre = serializers.CharField(source="cliente.username", read_only=True)
@@ -34,4 +38,7 @@ class PedidoSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Pedido
-        fields = ["id", "codigo", "cliente_nombre", "direccion_envio", "metodo_pago", "estado", "total", "fecha_pedido", "detalles"]
+        fields = [
+            "id", "codigo", "cliente", "cliente_nombre", "direccion_envio",
+            "metodo_pago", "estado", "total", "fecha_pedido", "detalles"
+        ]
