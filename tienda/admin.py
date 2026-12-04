@@ -37,12 +37,31 @@ class CategoriaAdmin(admin.ModelAdmin):
 
 @admin.register(Producto)
 class ProductoAdmin(admin.ModelAdmin):
-    list_display = ("sku", "nombre", "categoria", "marca", "precio", "estado_stock", "destacado", "creado_en")
+    list_display = ("miniatura", "sku", "nombre", "categoria", "marca", "precio", "estado_stock", "destacado")
+    list_display_links = ("miniatura", "sku", "nombre")
     list_filter = ("categoria", "marca", "destacado")
     search_fields = ("sku", "nombre", "marca", "descripcion")
     list_editable = ("precio", "destacado")
-    readonly_fields = ("creado_en",)
+    readonly_fields = ("creado_en", "vista_previa_imagen")
     inlines = [ResenaInline]
+
+    @admin.display(description="Imagen")
+    def miniatura(self, obj):
+        if obj.imagen_url:
+            return format_html(
+                '<img src="{}" style="width:44px;height:44px;object-fit:cover;border-radius:6px;border:1px solid #334155;" />',
+                obj.imagen_url,
+            )
+        return format_html('<span style="color:#94a3b8;">{}</span>', "Sin foto")
+
+    @admin.display(description="Vista previa")
+    def vista_previa_imagen(self, obj):
+        if obj.imagen_url:
+            return format_html(
+                '<img src="{}" style="max-height:180px;border-radius:10px;border:1px solid #334155;" />',
+                obj.imagen_url,
+            )
+        return "Sin imagen asignada"
 
     @admin.display(description="Stock")
     def estado_stock(self, obj):
